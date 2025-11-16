@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student & Staff Login</title>
+    <style>
+        /* CSS starts here */
+        body {
+            font-family: sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        h1, h2 {
+            text-align: center;
+        }
+
+        .form-section {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        input, button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            box-sizing: border-box; /* Ensures padding doesn't affect width */
+        }
+
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #007BFF;
+            color: white;
+        }
+        /* CSS ends here */
+    </style>
+</head>
+<body>
+    <div class="container" id="loginPage">
+        <h1>Welcome! Please Login</h1>
+        <div class="form-section">
+            <button id="studentLoginBtn">Student Login</button>
+            <button id="staffLoginBtn">Staff Login</button>
+        </div>
+
+        <!-- Student Login Form -->
+        <form id="studentForm" class="hidden">
+            <h2>Student Sign In</h2>
+            <input type="text" id="studentName" placeholder="Name" required>
+            <input type="text" id="rollNumber" placeholder="Roll Number" required>
+            <input type="text" id="admissionNumber" placeholder="Admission Number" required>
+            <button type="submit">Sign In</button>
+        </form>
+
+        <!-- Staff Login Form -->
+        <form id="staffForm" class="hidden">
+            <h2>Staff Sign In</h2>
+            <input type="text" id="staffName" placeholder="Staff Name" required>
+            <button type="submit">Sign In</button>
+        </form>
+    </div>
+
+    <!-- Student Mark Entry Page -->
+    <div class="container hidden" id="studentMarkPage">
+        <h1 id="welcomeStudent"></h1>
+        <h2>Enter Your Marks</h2>
+        <form id="marksForm">
+            <label for="tamil">Tamil:</label><input type="number" id="tamil" min="0" max="100" required>
+            <label for="english">English:</label><input type="number" id="english" min="0" max="100" required>
+            <label for="maths">Maths:</label><input type="number" id="maths" min="0" max="100" required>
+            <label for="chemistry">Chemistry:</label><input type="number" id="chemistry" min="0" max="100" required>
+            <label for="physics">Physics:</label><input type="number" id="physics" min="0" max="100" required>
+            <label for="computer">Computer:</label><input type="number" id="computer" min="0" max="100" required>
+            <button type="submit">Submit Marks</button>
+        </form>
+        <button id="studentLogoutBtn">Logout</button>
+    </div>
+
+    <!-- Staff View Page -->
+    <div class="container hidden" id="staffViewPage">
+        <h1 id="welcomeStaff"></h1>
+        <h2>Student Marks View</h2>
+        <table id="marksTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Roll No</th>
+                    <th>Admission No</th>
+                    <th>Tamil</th>
+                    <th>English</th>
+                    <th>Maths</th>
+                    <th>Chemistry</th>
+                    <th>Physics</th>
+                    <th>Computer</th>
+                </tr>
+            </thead>
+            <tbody id="marksTableBody">
+                <!-- Marks will be inserted here by JS -->
+            </tbody>
+        </table>
+        <button id="staffLogoutBtn">Logout</button>
+    </div>
+
+    <script>
+        // JavaScript starts here
+        document.addEventListener('DOMContentLoaded', () => {
+            // Select elements
+            const loginPage = document.getElementById('loginPage');
+            const studentMarkPage = document.getElementById('studentMarkPage');
+            const staffViewPage = document.getElementById('staffViewPage');
+            const studentForm = document.getElementById('studentForm');
+            const staffForm = document.getElementById('staffForm');
+            const marksForm = document.getElementById('marksForm');
+            const marksTableBody = document.getElementById('marksTableBody');
+            const welcomeStudent = document.getElementById('welcomeStudent');
+            const welcomeStaff = document.getElementById('welcomeStaff');
+
+            // Buttons
+            document.getElementById('studentLoginBtn').addEventListener('click', () => {
+                studentForm.classList.remove('hidden');
+                staffForm.classList.add('hidden');
+            });
+
+            document.getElementById('staffLoginBtn').addEventListener('click', () => {
+                staffForm.classList.remove('hidden');
+                studentForm.classList.add('hidden');
+            });
+
+            document.getElementById('studentLogoutBtn').addEventListener('click', () => {
+                localStorage.removeItem('currentUserType');
+                localStorage.removeItem('currentUserName');
+                showPage('loginPage');
+            });
+
+            document.getElementById('staffLogoutBtn').addEventListener('click', () => {
+                localStorage.removeItem('currentUserType');
+                localStorage.removeItem('currentUserName');
+                showPage('loginPage');
+            });
+
+            // Handle Student Login
+            studentForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('studentName').value;
+                const rollNumber = document.getElementById('rollNumber').value;
+                const admissionNumber = document.getElementById('admissionNumber').value;
+                
+                // Store user info and type in localStorage (frontend simulation)
+                localStorage.setItem('currentUserType', 'student');
+                localStorage.setItem('currentUserName', name);
+                localStorage.setItem('currentUserRollNo', rollNumber);
+                localStorage.setItem('currentUserAdmissionNo', admissionNumber);
+
+                showPage('studentMarkPage');
+            });
+
+            // Handle Staff Login
+            staffForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('staffName').value;
+                
+                localStorage.setItem('currentUserType', 'staff');
+                localStorage.setItem('currentUserName', name);
+
+                showPage('staffViewPage');
+            });
+
+            // Handle Mark Submission
+            marksForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const marks = {
+                    tamil: document.getElementById('tamil').value,
+                    english: document.getElementById('english').value,
+                    maths: document.getElementById('maths').value,
+                    chemistry: document.getElementById('chemistry').value,
+                    physics: document.getElementById('physics').value,
+                    computer: document.getElementById('computer').value,
+                    name: localStorage.getItem('currentUserName'),
+                    rollNo: localStorage.getItem('currentUserRollNo'),
+                    admissionNo: localStorage.getItem('currentUserAdmissionNo')
+                };
+                
+                // Save marks to localStorage (simple stringify)
+                localStorage.setItem('studentMarks', JSON.stringify(marks));
+                alert('Marks submitted successfully!');
+            });
+
+            // Function to switch pages
+            function showPage(pageId) {
+                loginPage.classList.add('hidden');
+                studentMarkPage.classList.add('hidden');
+                staffViewPage.classList.add('hidden');
+                document.getElementById(pageId).classList.remove('hidden');
+
+                if (pageId === 'studentMarkPage') {
+                    welcomeStudent.textContent = `Welcome, ${localStorage.getItem('currentUserName')}`;
+                    // Optional: Populate form with existing marks if any
+                    const existingMarks = JSON.parse(localStorage.getItem('studentMarks'));
+                    if (existingMarks) {
+                        document.getElementById('tamil').value = existingMarks.tamil;
+                        document.getElementById('english').value = existingMarks.english;
+                        document.getElementById('maths').value = existingMarks.maths;
+                        document.getElementById('chemistry').value = existingMarks.chemistry;
+                        document.getElementById('physics').value = existingMarks.physics;
+                        document.getElementById('computer').value = existingMarks.computer;
+                    }
+                } else if (pageId === 'staffViewPage') {
+                    welcomeStaff.textContent = `Welcome, Staff ${localStorage.getItem('currentUserName')}`;
+                    displayMarksForStaff();
+                } else {
+                    // Reset forms on logout/login page view
+                    studentForm.reset();
+                    staffForm.reset();
+                    studentForm.classList.add('hidden');
+                    staffForm.classList.add('hidden');
+                }
+            }
+
+            // Function to display marks for staff
+            function displayMarksForStaff() {
+                marksTableBody.innerHTML = ''; // Clear existing rows
+                const marks = JSON.parse(localStorage.getItem('studentMarks'));
+
+                if (marks) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${marks.name}</td>
+                        <td>${marks.rollNo}</td>
+                        <td>${marks.admissionNo}</td>
+                        <td>${marks.tamil}</td>
+                        <td>${marks.english}</td>
+                        <td>${marks.maths}</td>
+                        <td>${marks.chemistry}</td>
+                        <td>${marks.physics}</td>
+                        <td>${marks.computer}</td>
+                    `;
+                    marksTableBody.appendChild(row);
+                } else {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td colspan="9">No student marks available yet.</td>`;
+                    marksTableBody.appendChild(row);
+                }
+            }
+
+            // Initial check on load
+            const userType = localStorage.getItem('currentUserType');
+            if (userType === 'student') {
+                showPage('studentMarkPage');
+            } else if (userType === 'staff') {
+                showPage('staffViewPage');
+            } else {
+                showPage('loginPage');
+            }
+        });
+        // JavaScript ends here
+    </script>
+</body>
+</html>
